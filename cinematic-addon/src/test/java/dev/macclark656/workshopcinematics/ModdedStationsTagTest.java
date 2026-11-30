@@ -3,12 +3,13 @@ package dev.macclark656.workshopcinematics;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.Set;
+import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -33,11 +34,18 @@ class ModdedStationsTagTest {
                     "The add-on must not replace Modded Stations' built-in scene list");
 
             JsonArray values = root.getAsJsonArray("values");
-            Set<String> ids = IntStream.range(0, values.size())
-                    .mapToObj(i -> values.get(i).getAsString())
-                    .collect(Collectors.toSet());
+            Map<String, Boolean> entries = IntStream.range(0, values.size())
+                    .mapToObj(i -> values.get(i).getAsJsonObject())
+                    .collect(Collectors.toMap(
+                            entry -> entry.get("id").getAsString(),
+                            entry -> entry.get("required").getAsBoolean()));
 
-            assertEquals(Set.of("farmers_spell:alchemist_pot"), ids);
+            assertEquals(Map.of(
+                    "farmers_spell:alchemist_pot", false,
+                    "irons_spellbooks:inscription_table", false,
+                    "irons_spellbooks:scroll_forge", false), entries);
+            assertTrue(entries.values().stream().noneMatch(Boolean::booleanValue),
+                    "Optional compatibility entries must not break packs missing those mods");
         }
     }
 }
