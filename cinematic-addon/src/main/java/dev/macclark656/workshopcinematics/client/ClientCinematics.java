@@ -1,6 +1,9 @@
 package dev.macclark656.workshopcinematics.client;
 
 import java.util.Locale;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
 
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
@@ -27,6 +30,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 @EventBusSubscriber(modid = "workshop_cinematics", value = Dist.CLIENT)
 public final class ClientCinematics {
     private static Session active;
+    private static final Map<Integer, Session> synchronizedSessions = new HashMap<>();
 
     private ClientCinematics() {}
 
@@ -44,28 +48,59 @@ public final class ClientCinematics {
 
         // Do not cancel, delay, or replace the block's normal interaction.
         active = new Session(pos.immutable(), player.getYRot(), player.getXRot(), profile, 0);
+        synchronizedSessions.put(player.getId(), active);
+    }
+
+    /** Called by the server payload on the client main thread. */
+    public static void startSynchronized(int playerId, BlockPos target) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || !minecraft.level.isLoaded(target)) return;
+        var entity = minecraft.level.getEntity(playerId);
+        if (!(entity instanceof Player player)) return;
+        Profile profile = Profile.forBlockKey(BuiltInRegistries.BLOCK
+                .getKey(minecraft.level.getBlockState(target).getBlock()).toString());
+        if (profile == null) return;
+        Session session = new Session(target.immutable(), player.getYRot(), player.getXRot(), profile, 0);
+        synchronizedSessions.put(playerId, session);
+        if (minecraft.player == player) active = session;
     }
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
-        if (active == null) return;
         Minecraft minecraft = Minecraft.getInstance();
-        Player player = minecraft.player;
-        if (player == null || minecraft.level == null) {
+        if (minecraft.level == null) {
             active = null;
+            synchronizedSessions.clear();
             return;
         }
 
-        if (minecraft.screen != null
-                || player.blockPosition().distSqr(active.target) > 36.0
-                || !minecraft.level.isLoaded(active.target)
-                || minecraft.level.getBlockState(active.target).isAir()) {
-            active = null;
-            return;
+        if (active != null) {
+            Player player = minecraft.player;
+            if (player == null || minecraft.screen != null
+                    || player.blockPosition().distSqr(active.target) > 36.0
+                    || !minecraft.level.isLoaded(active.target)
+                    || minecraft.level.getBlockState(active.target).isAir()) {
+                active = null;
+            } else {
+                active = active.withAge(active.age + 1);
+            }
+            if (active != null && active.age >= active.profile.durationTicks) active = null;
         }
 
-        active = active.withAge(active.age + 1);
-        if (active.age >= active.profile.durationTicks) active = null;
+        Iterator<Map.Entry<Integer, Session>> iterator = synchronizedSessions.entrySet().iterator();
+        while (iterator.hasNext()) {
+            Map.Entry<Integer, Session> entry = iterator.next();
+            var entity = minecraft.level.getEntity(entry.getKey());
+            Session session = entry.getValue();
+            if (!(entity instanceof Player player) || !minecraft.level.isLoaded(session.target)
+                    || minecraft.level.getBlockState(session.target).isAir()
+                    || player.blockPosition().distSqr(session.target) > 36.0
+                    || session.age + 1 >= session.profile.durationTicks) {
+                iterator.remove();
+            } else {
+                entry.setValue(session.withAge(session.age + 1));
+            }
+        }
     }
 
     @SubscribeEvent
@@ -131,9 +166,10 @@ public final class ClientCinematics {
      */
     @SubscribeEvent
     public static void onRenderPlayer(RenderPlayerEvent.Pre event) {
-        Session session = active;
         Minecraft minecraft = Minecraft.getInstance();
-        if (session == null || minecraft.screen != null || event.getEntity() != minecraft.player) return;
+        Session session = event.getEntity() == minecraft.player ? active
+                : synchronizedSessions.get(event.getEntity().getId());
+        if (session == null || (event.getEntity() == minecraft.player && minecraft.screen != null)) return;
 
         var model = event.getRenderer().getModel();
         float progress = progress(session, event.getPartialTick());
