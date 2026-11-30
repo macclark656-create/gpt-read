@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 
 class ModdedStationsTagTest {
     private static final String TAG_RESOURCE =
-            "/data/cinematic_stations/tags/blocks/menu_scene.json";
+            "/data/cinematic_stations/tags/block/menu_scene.json";
 
     @Test
     void resourceMergesRatherThanReplacingUpstreamEntries() throws IOException {
