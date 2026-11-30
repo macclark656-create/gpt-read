@@ -358,6 +358,18 @@ public final class ClientCinematics {
                     "inscription_table", "scroll_forge", "arcane_anvil", "alchemist_cauldron")) return profile(32, 2.0F, 1.3F, 2.7F, 40, 14, 12, -0.045F);
             if (containsAny(path, "furnace", "smoker", "campfire", "kiln", "smelter", "blast_furnace", "crucible")) return profile(24, 1.4F, 0.9F, 3.6F, 28, 8, 8, -0.030F);
 
+            // Farmer's Delight family: namespace-aware profiles ensure these
+            // stations are covered even when their registry paths are short.
+            if (normalized.startsWith("farmersdelight:") || normalized.startsWith("culturaldelights:")
+                    || normalized.startsWith("siftsdelight:")) {
+                if (containsAny(path, "cooking_pot", "cooking_station", "skillet", "stove"))
+                    return profile(38, 2.8F, 1.3F, 1.15F, 42, 22, 12, -0.050F);
+                if (containsAny(path, "cutting_board", "knife_block", "food_prep"))
+                    return profile(30, 2.1F, 1.6F, 2.35F, 56, 8, 24, -0.060F);
+                if (containsAny(path, "basket", "sack", "crate", "storage", "cabinet"))
+                    return null;
+            }
+
             // Farmer's Delight and food-production workstations.
             if (containsAny(path, "cooking_pot", "cutting_board", "skillet", "stove",
                     "cooking_station", "chef_station", "food_prep", "food_processor"))
