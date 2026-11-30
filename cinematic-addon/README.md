@@ -2,28 +2,32 @@
 
 Standalone NeoForge addon targeting **Minecraft 1.21.1 / NeoForge 21.1.266**.
 
-## Non-negotiable behavior
+## Required behavior
 
-- One addon; optional integrations are loaded only when their target mods are present.
-- Workstations and suitable processing machines may receive distinct cinematic interaction profiles.
-- Existing useful machine GUIs remain available.
-- **All storage blocks are excluded**: chests, barrels, drawers, backpacks, shulker boxes, and other storage/container blocks retain vanilla or original-mod behavior.
-- No dependency on, or copied implementation from, Cinematic Interactions. Reference mods are behavior/design references only.
+- One standalone addon; optional compatibility adapters can be added as target mods are verified.
+- Workstations and suitable processing machines can receive distinct, short camera cues.
+- Existing useful GUIs are never cancelled, replaced, or hidden.
+- **Storage blocks are excluded**: chests, barrels, drawers, backpacks, shulker boxes, and other blocks with storage-oriented names are denied before workstation matching.
+- No dependency on, or copied implementation from, Cinematic Interactions. Reference mods are design references only.
 
-## Project structure
+## Current implementation
 
-This repository's `modlist.txt` is the compatibility inventory. The addon project is isolated under this directory so it does not overwrite the inventory or README at the repository root.
+The first prototype includes:
+- A client-only right-click listener for recognized workstation and processing-block registry names.
+- Separate camera-motion profiles for common vanilla stations and Create-style machines (mechanical crafter, press, mixer, deployer, millstone, saw, crushing wheel, basin/spout, and drill).
+- A short eased camera sway that ends after its profile duration.
+- Safety checks that stop the effect if a screen opens, the player moves away, or the target block is no longer valid.
+- A storage-name deny-list that takes precedence over workstation matching.
+- A GitHub Actions build workflow.
 
-## Current status
-
-This is the initial build scaffold, not a finished cinematic addon. It contains the NeoForge entrypoint and build metadata. The actual client-side camera/pose/hand animation pipeline, per-block profiles, compatibility adapters, and in-game tests still need implementation. Do not treat this revision as a release-ready mod.
+This is **not yet a finished release**. It does not yet provide full player-body repositioning, bespoke hand/arm animation, explicit adapters for all 193 listed mods, or in-game compatibility testing. Generic registry-name matching is only a first-pass heuristic; it is not proof that every matched block is appropriate.
 
 ## Build
 
-Requires JDK 21 and Gradle 8. Use:
+Requires JDK 21 and Gradle 8.10.2 or compatible. From this directory:
 
 ```sh
-gradle build
+gradle build --no-daemon
 ```
 
-The resulting jar is under `build/libs/`.
+The jar is written to `build/libs/`. The GitHub Actions workflow uploads it as an artifact after a successful build.
