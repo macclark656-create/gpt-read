@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -31,7 +32,7 @@ public final class ClientCinematics {
 
     @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (!event.getLevel().isClientSide()) return;
+        if (!event.getLevel().isClientSide() || event.getHand() != InteractionHand.MAIN_HAND) return;
         Player player = event.getEntity();
         if (player == null || player.isSpectator()) return;
 
@@ -55,7 +56,8 @@ public final class ClientCinematics {
             return;
         }
 
-        if (player.blockPosition().distSqr(active.target) > 36.0
+        if (minecraft.screen != null
+                || player.blockPosition().distSqr(active.target) > 36.0
                 || !minecraft.level.isLoaded(active.target)
                 || minecraft.level.getBlockState(active.target).isAir()) {
             active = null;
@@ -69,7 +71,7 @@ public final class ClientCinematics {
     @SubscribeEvent
     public static void onCameraAngles(ViewportEvent.ComputeCameraAngles event) {
         Session session = active;
-        if (session == null) return;
+        if (session == null || Minecraft.getInstance().screen != null) return;
 
         float progress = progress(session, 0.0F);
         float envelope = Mth.sin(progress * Mth.PI);
@@ -92,7 +94,7 @@ public final class ClientCinematics {
     public static void onRenderFirstPersonArm(RenderArmEvent event) {
         Session session = active;
         Minecraft minecraft = Minecraft.getInstance();
-        if (session == null || event.getPlayer() != minecraft.player) return;
+        if (session == null || minecraft.screen != null || event.getPlayer() != minecraft.player) return;
 
         float progress = progress(session, 0.0F);
         float envelope = Mth.sin(progress * Mth.PI);
@@ -116,7 +118,7 @@ public final class ClientCinematics {
     public static void onRenderPlayer(RenderPlayerEvent.Pre event) {
         Session session = active;
         Minecraft minecraft = Minecraft.getInstance();
-        if (session == null || event.getEntity() != minecraft.player) return;
+        if (session == null || minecraft.screen != null || event.getEntity() != minecraft.player) return;
 
         var model = event.getRenderer().getModel();
         float progress = progress(session, event.getPartialTick());
@@ -200,7 +202,11 @@ public final class ClientCinematics {
 
             // Conservative generic fallback for common modded workstation names.
             if (containsAny(path, "crafting", "processing", "press", "mixer", "assembler",
-                    "fabricator", "refinery", "crusher", "grinder", "sawmill")) {
+                    "fabricator", "refinery", "crusher", "grinder", "sawmill", "kiln",
+                    "smelter", "foundry", "furnace", "compressor", "centrifuge", "extruder",
+                    "rolling", "casting", "washer", "industrial", "machine", "machinery",
+                    "cutting_board", "cooking_pot", "stove", "frying", "infuser", "squeezer",
+                    "mechanical_crafter", "mechanical_press", "mechanical_mixer", "mechanical_saw")) {
                 return profile(26, 2.0F, 1.0F, 0.0F, 42, 16, 12, -0.045F);
             }
             return null;
