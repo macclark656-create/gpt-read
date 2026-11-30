@@ -13,7 +13,7 @@ Standalone NeoForge addon targeting **Minecraft 1.21.1 / NeoForge 21.1.266**.
 ## Current prototype
 
 The client-side interaction system now includes:
-- Distinct short animation profiles for vanilla workstations, Create processing blocks, and heuristic name families covering common modded crafting/processing machines (presses, mixers, crushers, mills, sawmills, kilns, smelters, foundries, compressors, centrifuges, extruders, washers, cooking pots, and cutting boards).
+- Distinct short animation profiles for vanilla workstations, Create and Create-addon processing blocks, and heuristic name families covering common modded crafting/processing machines (presses, mixers, crushers, mills, sawmills, kilns, smelters, foundries, compressors, centrifuges, extruders, washers, pumps, boilers, cooking pots, cutting boards, alchemy/ritual stations, and farming machines).
 - First-person arm/hand pose transforms through NeoForge's arm-render event.
 - Third-person full-body model posing for the local player: torso lean and twist, head counter-tilt, coordinated arm reach/work motion, and subtle leg/knee weight shifts.
 - A subtle eased camera cue layered onto the player's current view.
