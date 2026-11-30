@@ -1,49 +1,49 @@
 # Workshop Cinematics
 
-Standalone NeoForge addon targeting **Minecraft 1.21.1 / NeoForge 21.1.266**.
+Version **1.1.0** for **Minecraft 1.21.1 / NeoForge 21.1.266**.
 
-## Implemented interaction systems
+This project is a small compatibility add-on for **Cinematic Interactions 0.18.2** and **Cinematic Interactions: Modded Stations 0.3.0**. It does not implement a second camera or animation system. The upstream mods provide the first-person scene, inventory drawer, menu interactions, and session handling.
 
-The current branch now includes:
-- Per-family workstation motion profiles for common vanilla, Create-style, processing, cooking, and arcane workstation registry names.
-- First-person arm/item transforms, including small gestures keyed to held utility items.
-- Third-person torso, head, arm, and leg poses, with low seated-work poses for selected table-style stations.
-- Eased camera focus toward the clicked workstation.
-- Optional multiplayer cue synchronization: the server broadcasts a lightweight workstation cue to clients tracking the chunk; each client renders the matching remote player's pose locally.
-- Storage exclusions are checked before workstation-name matching.
+## Required mods
 
-## Important limits
+Install all of the following on the client and server:
 
-- Player approach and seated poses are render-only. The addon does not automatically move, teleport, mount, or change the server-authoritative position of a player.
-- Multiplayer synchronization shares the animation cue, not custom skeletal data; each client calculates the pose locally. All participants need the addon installed.
-- Held-item gestures animate the arm carrying the item; they do not create custom per-item meshes or bespoke hand IK.
-- Registry-name profiles are compatibility heuristics, not hand-authored adapters for every mod. The 193-line mod inventory is not proof that every listed mod's machines are supported.
-- GUI behavior and block interactions are intentionally not replaced. Storage blocks remain excluded.
-- A successful CI build and in-game testing on NeoForge 21.1.266 / Minecraft 1.21.1 are still required before calling this stable.
+- Cinematic Interactions **0.18.2**
+- Cinematic Interactions: Modded Stations **0.3.0**
+- Workshop Cinematics **1.1.0**
 
-## Required behavior
+The Modded Stations file is not included or bundled in this project. Your repository's mod inventory lists Cinematic Interactions 0.18.2, but does not list Modded Stations 0.3.0; add that separate dependency to the game instance before testing this add-on.
 
-- One standalone addon; optional compatibility adapters can be added as target mods are verified.
-- Workstations and suitable processing machines can receive distinct interaction animations.
-- Existing useful GUIs are never cancelled, replaced, or hidden.
-- **Storage blocks are excluded**: chests, barrels, drawers, backpacks, shulker boxes, and other blocks with storage-oriented names are denied before workstation matching.
-- No dependency on, or copied implementation from, Cinematic Interactions. Reference mods are design references only.
+## Verified menu-scene blocks
 
-## Version 1.0.0 release build
+The compatibility allowlist is deliberately small and exact:
 
-The client-side interaction system now includes:
-- Distinct short animation profiles for vanilla workstations, Create and Create-addon processing blocks, and heuristic name families covering common modded crafting/processing machines (presses, mixers, crushers, mills, sawmills, kilns, smelters, foundries, compressors, centrifuges, extruders, washers, pumps, boilers, cooking pots, cutting boards, alchemy/ritual stations, and farming machines).
-- First-person arm/hand pose transforms through NeoForge's arm-render event.
-- Third-person full-body model posing for the local player: torso lean and twist, head counter-tilt, coordinated arm reach/work motion, and subtle leg/knee weight shifts.
-- An eased camera focus toward the clicked workstation, followed by a release beat and subtle per-profile camera motion.
-- The original block interaction is not cancelled or delayed, so the block's normal behavior and GUI remain available. Animation cues stop while a GUI is open, and only the main-hand click starts a cue.
-- Storage-name deny-list checked before workstation matching.
+| Registry ID | Installed/source version | Why it is included |
+|---|---|---|
+| `farmers_spell:alchemist_pot` | Farmer's Spell 'n Spellbooks 1.0.7.1 | Its block opens `AlchemistPotMenu`. |
+| `irons_spellbooks:inscription_table` | Iron's Spells 'n Spellbooks 3.16.4 | Its block opens `InscriptionTableMenu`. |
+| `irons_spellbooks:scroll_forge` | Iron's Spells 'n Spellbooks 3.16.4 | Its block opens `ScrollForgeMenu`. |
 
-Important limitations:
-- This 1.0.0 package is the first release build, but it is not yet a fully verified final cinematic recreation. It does not yet reposition or seat the player, perform a true walk-to-station sequence, implement bespoke item/tool choreography, or synchronize animation state to other players. Current full-body posing is a render-only local-player animation and does not move the server-side player entity.
-- First-person hand transforms are visible when the game is rendering the player's hand; a block GUI may cover that view. Third-person arm poses can be seen when the player model is rendered.
-- Generic registry-name matching is only a first-pass heuristic. It is not verified compatibility for every mod in the 193-entry inventory; Create addon coverage is based on matching their exposed block registry names, not dedicated adapters.
-- In-game testing is still required before calling this fully final/stable. A successful Gradle build only confirms compilation. The version number identifies the release package; it does not claim that all mod integrations or cinematic features have been tested.
+The three IDs are contributed through the `cinematic_stations:menu_scene` block tag. The data file is merged with the upstream tag rather than replacing it.
+
+## Deliberate exclusions
+
+- Vanilla workstations are left to Cinematic Interactions itself.
+- Create-style belt/pipe processing machines are not added; Modded Stations documents those as intentionally excluded because a hand-worked scene would interfere with their machine workflow.
+- Blocks without a normal menu are not tagged. For example, the Farmer's Spell cinderous stove is a stove block entity but does not open a menu, so it is not a generic menu-scene candidate.
+- Unverified blocks and decorative/storage blocks are not included. A registry name that sounds like a workstation is not enough.
+
+## What this add-on changes
+
+- Adds a non-replacing data tag for the three verified menu-backed blocks.
+- Declares exact required versions for Cinematic Interactions and Modded Stations.
+- Contains no client animation hooks, camera transforms, custom packets, or replacement menu code. This avoids competing with the upstream Cinematic session system.
+
+## Verification status
+
+- Unit tests check the exact allowlist and packaged tag resource.
+- GitHub Actions must pass the Gradle build and tests for the current commit.
+- A successful build does **not** prove the scenes work in-game. This project has not been runtime-tested in a Minecraft client or dedicated server yet. Confirm each station in a copied test instance before using it in a main world.
 
 ## Build
 
@@ -53,4 +53,4 @@ Requires JDK 21 and Gradle 8.10.2 or compatible. From this directory:
 gradle build --no-daemon
 ```
 
-The jar is written to `build/libs/`. The GitHub Actions workflow uploads it as an artifact after a successful build.
+The JAR is written to `build/libs/`.
