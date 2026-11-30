@@ -74,7 +74,7 @@ public final class ClientCinematics {
         float progress = Mth.clamp(session.age / (float) session.profile.durationTicks, 0.0F, 1.0F);
         // Ease in and out so the camera never snaps.
         float envelope = Mth.sin(progress * Mth.PI);
-        float phase = progress * (float) (Math.PI * 2.0);
+        float phase = progress * (float) (Math.PI * 2.0) + session.profile.phaseOffset;
         float yawOffset = Mth.sin(phase) * session.profile.yawAmplitude * envelope;
         float pitchOffset = Mth.sin(phase * 0.5F) * session.profile.pitchAmplitude * envelope;
 
@@ -88,7 +88,7 @@ public final class ClientCinematics {
         }
     }
 
-    private record Profile(int durationTicks, float yawAmplitude, float pitchAmplitude) {
+    private record Profile(int durationTicks, float yawAmplitude, float pitchAmplitude, float phaseOffset) {
         private static Profile forBlockKey(String key) {
             String normalized = key.toLowerCase(Locale.ROOT);
             String path = normalized.substring(normalized.indexOf(':') + 1);
@@ -100,31 +100,28 @@ public final class ClientCinematics {
                 return null;
             }
 
-            // Vanilla stations and processing blocks with recognizable use.
-            if (containsAny(path, "crafting_table", "workbench", "smithing_table",
-                    "cartography_table", "fletching_table", "loom", "stonecutter",
-                    "grindstone", "anvil", "enchanting_table", "brewing_stand",
-                    "furnace", "blast_furnace", "smoker", "campfire", "saw",
-                    "millstone", "mechanical_press", "mechanical_mixer",
-                    "mechanical_crafter", "deployer", "crushing_wheel",
-                    "basin", "spout", "mechanical_saw", "mechanical_drill",
-                    "mechanical_harvester", "mechanical_plough", "mechanical_roller")) {
-                if (containsAny(path, "furnace", "campfire", "crushing_wheel", "mechanical_drill")) {
-                    return new Profile(24, 1.7F, 1.0F);
-                }
-                if (containsAny(path, "saw", "millstone", "mechanical_press", "mechanical_mixer",
-                        "deployer", "mechanical_crafter", "basin", "spout")) {
-                    return new Profile(30, 2.8F, 1.3F);
-                }
-                return new Profile(26, 2.1F, 1.1F);
-            }
+            // Per-station camera signatures. These are intentionally subtle:
+            // they add a short establishing motion without changing gameplay.
+            if (path.contains("mechanical_crafter")) return new Profile(34, 3.2F, 1.4F, 0.0F);
+            if (path.contains("mechanical_press")) return new Profile(30, 2.6F, 1.6F, 0.7F);
+            if (path.contains("mechanical_mixer") || path.equals("mixer")) return new Profile(32, 3.0F, 1.1F, 1.4F);
+            if (path.contains("deployer")) return new Profile(24, 1.8F, 1.8F, 2.1F);
+            if (path.contains("millstone")) return new Profile(30, 2.4F, 1.0F, 2.8F);
+            if (path.contains("saw")) return new Profile(28, 2.0F, 1.5F, 3.5F);
+            if (path.contains("crushing_wheel")) return new Profile(26, 3.4F, 1.2F, 4.2F);
+            if (path.contains("basin") || path.contains("spout")) return new Profile(30, 2.2F, 1.7F, 4.9F);
+            if (path.contains("mechanical_drill")) return new Profile(24, 1.6F, 1.4F, 5.6F);
 
-            // Conservative generic compatibility for clearly named modded
-            // crafting/processing blocks. GUI-bearing blocks remain untouched
-            // because the session is cancelled as soon as a screen opens.
+            if (containsAny(path, "crafting_table", "workbench")) return new Profile(28, 2.1F, 1.0F, 0.2F);
+            if (containsAny(path, "smithing_table", "anvil", "grindstone")) return new Profile(26, 1.7F, 1.4F, 0.9F);
+            if (containsAny(path, "cartography_table", "fletching_table", "loom")) return new Profile(30, 2.5F, 0.8F, 1.8F);
+            if (containsAny(path, "stonecutter", "enchanting_table", "brewing_stand")) return new Profile(32, 2.0F, 1.3F, 2.7F);
+            if (containsAny(path, "furnace", "smoker", "campfire")) return new Profile(24, 1.4F, 0.9F, 3.6F);
+
+            // Generic modded crafting/processing names are a conservative fallback.
             if (containsAny(path, "crafting", "processing", "press", "mixer", "assembler",
                     "fabricator", "refinery", "crusher", "grinder", "sawmill")) {
-                return new Profile(26, 2.0F, 1.0F);
+                return new Profile(26, 2.0F, 1.0F, 0.0F);
             }
             return null;
         }
