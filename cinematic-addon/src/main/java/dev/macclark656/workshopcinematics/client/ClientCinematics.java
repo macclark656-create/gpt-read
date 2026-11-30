@@ -34,6 +34,11 @@ public final class ClientCinematics {
 
     private ClientCinematics() {}
 
+    /** Shared workstation check used by both client animation and server cue filtering. */
+    public static boolean supportsBlockKey(String blockKey) {
+        return blockKey != null && Profile.forBlockKey(blockKey) != null;
+    }
+
     @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         if (!event.getLevel().isClientSide() || event.getHand() != InteractionHand.MAIN_HAND) return;
@@ -405,19 +410,26 @@ public final class ClientCinematics {
                     "pedestal", "ritual_table", "altar_of", "altar"))
                 return profile(34, 2.1F, 1.3F, 5.7F, 36, 18, 14, -0.045F);
 
-            // Conservative generic fallback for common modded workstation names.
-            if (containsAny(path, "crafting", "processing", "press", "mixer", "assembler",
-                    "fabricator", "refinery", "crusher", "grinder", "sawmill", "kiln",
-                    "smelter", "foundry", "furnace", "compressor", "centrifuge", "extruder",
-                    "rolling", "casting", "washer", "industrial", "machine", "machinery",
-                    "cutting_board", "cooking_pot", "stove", "frying", "infuser", "squeezer",
-                    "mechanical_harvester", "mechanical_plough", "thresher", "washer", "dryer",
-                    "pressurizer", "compressor", "centrifuge", "extruder", "generator",
-                    "arcane_workbench", "spell_table", "enchanting", "alchemy", "distillery",
-                    "mortar", "pestle", "mixing_cauldron", "cooking_station", "chef",
-                    "mechanical_crafter", "mechanical_press", "mechanical_mixer", "mechanical_saw",
+            // Conservative fallback: match recognizable workstations and processing
+            // blocks, but do not treat every block called "machine", "industrial",
+            // "generator", or "mill" as an interaction station.
+            if (containsAny(path, "crafting_table", "workbench", "processing",
+                    "press", "mixer", "assembler", "fabricator", "refinery",
+                    "crusher", "grinder", "sawmill", "kiln", "smelter", "foundry",
+                    "furnace", "compressor", "centrifuge", "extruder", "rolling_mill",
+                    "casting", "washer", "cutting_board", "cooking_pot", "stove",
+                    "frying", "infuser", "squeezer", "mechanical_harvester",
+                    "mechanical_plough", "thresher", "dryer", "pressurizer",
+                    "arcane_workbench", "spell_table", "enchanting", "alchemy",
+                    "distillery", "mortar", "pestle", "mixing_cauldron",
+                    "cooking_station", "chef_station", "mechanical_crafter",
+                    "mechanical_press", "mechanical_mixer", "mechanical_saw",
                     "industrial_mixer", "distillation", "coke_oven", "steel_mill",
-                    "inscription_table", "scroll_forge", "cutting_board", "cooking_pot")) {
+                    "inscription_table", "scroll_forge", "sifter", "sieve",
+                    "grain_mill", "flour_mill", "juicer", "fermenter",
+                    "lathe", "rolling", "vat", "extractor", "melting_pot",
+                    "cannon_builder", "boring_machine", "gunsmithing",
+                    "scribes_table", "imbuement", "rune_altar", "ritual_altar")) {
                 return profile(26, 2.0F, 1.0F, 0.0F, 42, 16, 12, -0.045F);
             }
             return null;
