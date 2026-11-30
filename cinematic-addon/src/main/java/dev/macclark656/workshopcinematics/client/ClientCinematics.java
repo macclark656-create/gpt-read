@@ -79,8 +79,23 @@ public final class ClientCinematics {
         float yawOffset = Mth.sin(phase) * session.profile.yawAmplitude * envelope;
         float pitchOffset = Mth.sin(phase * 0.5F) * session.profile.pitchAmplitude * envelope;
 
-        // Apply a small offset to the player's live view instead of snapping
-        // back to the direction they were facing when they clicked.
+        // Ease the view toward the actual workstation during the opening beat,
+        // then release it before the interaction ends. This is camera-only:
+        // it never changes the player's rotation or server-side movement state.
+        Player player = Minecraft.getInstance().player;
+        float focus = smoothstep(progress / 0.22F)
+                * (1.0F - smoothstep((progress - 0.78F) / 0.22F));
+        if (player != null && focus > 0.0F) {
+            double dx = session.target.getX() + 0.5D - player.getX();
+            double dy = session.target.getY() + 0.5D - (player.getY() + player.getEyeHeight());
+            double dz = session.target.getZ() + 0.5D - player.getZ();
+            double horizontal = Math.sqrt(dx * dx + dz * dz);
+            float targetYaw = (float) (Mth.atan2(dz, dx) * (180.0D / Math.PI)) - 90.0F;
+            float targetPitch = (float) -(Mth.atan2(dy, horizontal) * (180.0D / Math.PI));
+            yawOffset += Mth.wrapDegrees(targetYaw - event.getYaw()) * focus;
+            pitchOffset += (targetPitch - event.getPitch()) * focus;
+        }
+
         event.setYaw(event.getYaw() + yawOffset);
         event.setPitch(Mth.clamp(event.getPitch() + pitchOffset, -85.0F, 85.0F));
     }
@@ -168,6 +183,11 @@ public final class ClientCinematics {
 
     private static float progress(Session session, float partialTick) {
         return Mth.clamp((session.age + partialTick) / (float) session.profile.durationTicks, 0.0F, 1.0F);
+    }
+
+    private static float smoothstep(float value) {
+        float t = Mth.clamp(value, 0.0F, 1.0F);
+        return t * t * (3.0F - 2.0F * t);
     }
 
     private record Session(BlockPos target, float baseYaw, float basePitch, Profile profile, int age) {
