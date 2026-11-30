@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "farmers_spell:alchemist_pot",
+    "irons_spellbooks:inscription_table",
+    "irons_spellbooks:scroll_forge"
+  ]
+}
