@@ -42,6 +42,12 @@ public final class WorkstationBlockMatcher {
             "create:mechanical_drill",
             "create:blaze_burner",
 
+            // Farmer's Delight 1.3.4 (Minecraft 1.21.1); source registry: ModBlocks.
+            "farmersdelight:stove",
+            "farmersdelight:cooking_pot",
+            "farmersdelight:skillet",
+            "farmersdelight:cutting_board",
+
             // Create: Frostworks 1.1.0 (Minecraft 1.21.1).
             "frostworks:compressor",
             "frostworks:cryo_infuser",
