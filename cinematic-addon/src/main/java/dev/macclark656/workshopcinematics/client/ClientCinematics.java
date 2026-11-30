@@ -126,11 +126,14 @@ public final class ClientCinematics {
         float phase = progress * (float) (Math.PI * 2.0) + session.profile.phaseOffset;
         float reach = Mth.sin(phase) * envelope;
 
-        // Arms reach toward the station, then perform a small repeated
-        // working motion. All values are applied to the freshly posed model
-        // for this frame, so they never accumulate between renders.
+        // Three readable beats: a brief walk-in-place cue, focused work,
+        // and a release/weight-shift. This is render-only staging; it never
+        // changes the player's actual world coordinates.
+        float approach = 1.0F - Mth.clamp(progress / 0.22F, 0.0F, 1.0F);
+        float release = Mth.clamp((progress - 0.82F) / 0.18F, 0.0F, 1.0F);
+        float walkBeat = Mth.sin(progress * 30.0F) * approach;
         float workBeat = Mth.sin(phase * 2.0F);
-        float lean = envelope * (0.10F + 0.045F * workBeat);
+        float lean = envelope * (0.10F + 0.045F * workBeat) + 0.08F * approach;
 
         model.body.xRot += lean;
         model.body.yRot += 0.035F * reach;
@@ -151,12 +154,16 @@ public final class ClientCinematics {
 
         // A small weight shift and bent-knee counter pose make the movement
         // read as a whole-body lean rather than detached moving arms.
-        model.rightLeg.xRot += 0.12F * envelope + 0.045F * workBeat * envelope;
-        model.leftLeg.xRot += -0.07F * envelope - 0.035F * workBeat * envelope;
+        model.rightLeg.xRot += 0.12F * envelope + 0.045F * workBeat * envelope
+                + 0.42F * walkBeat + 0.08F * release;
+        model.leftLeg.xRot += -0.07F * envelope - 0.035F * workBeat * envelope
+                - 0.42F * walkBeat - 0.05F * release;
         model.rightLeg.yRot += 0.035F * reach;
         model.leftLeg.yRot += 0.025F * reach;
-        model.rightLeg.zRot += -0.025F * envelope;
-        model.leftLeg.zRot += 0.025F * envelope;
+        model.rightLeg.zRot += -0.025F * envelope + 0.035F * walkBeat;
+        model.leftLeg.zRot += 0.025F * envelope - 0.035F * walkBeat;
+        model.body.xRot += 0.025F * release;
+        model.body.yRot += 0.018F * release;
     }
 
     private static float progress(Session session, float partialTick) {
