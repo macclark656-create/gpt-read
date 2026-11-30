@@ -15,7 +15,7 @@ Standalone NeoForge addon targeting **Minecraft 1.21.1 / NeoForge 21.1.266**.
 The client-side interaction system now includes:
 - Distinct short animation profiles for supported vanilla workstations and selected Create-style processing blocks.
 - First-person arm/hand pose transforms through NeoForge's arm-render event.
-- Third-person arm-pose animation for the local player.
+- Third-person full-body model posing for the local player: torso lean and twist, head counter-tilt, coordinated arm reach/work motion, and subtle leg/knee weight shifts.
 - A subtle eased camera cue layered onto the player's current view.
 - The original block interaction is not cancelled or delayed, so the block's normal behavior and GUI remain available.
 - Storage-name deny-list checked before workstation matching.
