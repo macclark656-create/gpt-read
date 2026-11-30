@@ -76,7 +76,7 @@ public final class ClientCinematics {
 
         if (active != null) {
             Player player = minecraft.player;
-            if (player == null || minecraft.screen != null
+            if (player == null
                     || player.blockPosition().distSqr(active.target) > 36.0
                     || !minecraft.level.isLoaded(active.target)
                     || minecraft.level.getBlockState(active.target).isAir()) {
@@ -188,7 +188,7 @@ public final class ClientCinematics {
         Minecraft minecraft = Minecraft.getInstance();
         Session session = event.getEntity() == minecraft.player ? active
                 : synchronizedSessions.get(event.getEntity().getId());
-        if (session == null || (event.getEntity() == minecraft.player && minecraft.screen != null)) return;
+        if (session == null) return;
 
         var model = event.getRenderer().getModel();
         float progress = progress(session, event.getPartialTick());
@@ -309,6 +309,8 @@ public final class ClientCinematics {
             if (containsAny(path, "blaze_burner", "heater", "boiler", "steam_engine")) return profile(28, 1.5F, 1.1F, 1.1F, 30, 8, 8, -0.025F);
             if (containsAny(path, "fluid_tank", "tank", "pump", "pipe")) return profile(26, 1.7F, 1.0F, 2.2F, 34, 14, 8, -0.030F);
 
+            if (containsAny(path, "cog_lever", "hand_crank", "lever")) return profile(24, 1.5F, 1.8F, 0.55F, 52, 26, 18, -0.065F);
+            if (containsAny(path, "spell_table", "spellcraft", "spell_binding")) return profile(34, 2.3F, 1.4F, 2.35F, 38, 22, 16, -0.045F);
             if (containsAny(path, "crafting_table", "workbench")) return profile(28, 2.1F, 1.0F, 0.2F, 46, 12, 10, -0.050F);
             if (containsAny(path, "smithing_table", "anvil", "grindstone", "tinker", "workstation")) return profile(26, 1.7F, 1.4F, 0.9F, 60, 3, 22, -0.060F);
             if (containsAny(path, "cartography_table", "fletching_table", "loom")) return profile(30, 2.5F, 0.8F, 1.8F, 32, 20, 8, -0.035F);
