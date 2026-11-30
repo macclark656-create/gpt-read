@@ -366,6 +366,7 @@ public final class ClientCinematics {
             if (containsAny(path, "stonecutter", "enchanting_table", "brewing_stand", "arcane", "alchemical", "infusion", "ritual",
                     "inscription_table", "scroll_forge", "arcane_anvil", "alchemist_cauldron")) return profile(32, 2.0F, 1.3F, 2.7F, 40, 14, 12, -0.045F);
             if (containsAny(path, "furnace", "smoker", "campfire", "kiln", "smelter", "blast_furnace", "crucible")) return profile(24, 1.4F, 0.9F, 3.6F, 28, 8, 8, -0.030F);
+            if (containsAny(path, "stove", "skillet")) return profile(28, 2.0F, 1.0F, 4.0F, 36, 18, 10, -0.040F);
 
 
             // The Factory Must Grow and other industrial production blocks.
