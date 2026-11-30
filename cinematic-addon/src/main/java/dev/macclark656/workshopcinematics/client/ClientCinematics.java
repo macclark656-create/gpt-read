@@ -368,10 +368,6 @@ public final class ClientCinematics {
             if (containsAny(path, "furnace", "smoker", "campfire", "kiln", "smelter", "blast_furnace", "crucible")) return profile(24, 1.4F, 0.9F, 3.6F, 28, 8, 8, -0.030F);
 
 
-            // Create: Big Cannons and heavy manufacturing stations.
-            if (containsAny(path))
-                return profile(34, 2.8F, 1.7F, 2.15F, 60, 8, 22, -0.065F);
-
             // The Factory Must Grow and other industrial production blocks.
             if (containsAny(path, "lathe", "industrial_mixer", "industrial_fan",
                     "electric_furnace", "industrial_furnace", "chemical_reactor",
