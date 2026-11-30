@@ -302,7 +302,9 @@ public final class ClientCinematics {
             if (containsAny(path, "millstone", "mill", "grinder")) return profile(32, 2.4F, 1.0F, 2.8F, 38, 30, 12, -0.040F);
             if (containsAny(path, "saw", "sawmill", "cutting")) return profile(30, 2.0F, 1.5F, 3.5F, 52, 4, 28, -0.055F);
             if (containsAny(path, "crushing_wheel", "crusher", "crushing")) return profile(28, 3.4F, 1.2F, 4.2F, 44, 28, 18, -0.050F);
-            if (containsAny(path, "basin", "spout", "casting", "foundry")) return profile(32, 2.2F, 1.7F, 4.9F, 48, 16, 10, -0.065F);
+            if (containsAny(path, "basin", "spout", "casting", "foundry", "coke_oven",
+                    "distillation_tower", "industrial_crucible", "industrial_blasting",
+                    "steel_mill", "blast_furnace")) return profile(32, 2.2F, 1.7F, 4.9F, 48, 16, 10, -0.065F);
             if (containsAny(path, "mechanical_drill", "drill", "borer")) return profile(26, 1.6F, 1.4F, 5.6F, 62, 5, 26, -0.070F);
             if (containsAny(path, "blaze_burner", "heater", "boiler", "steam_engine")) return profile(28, 1.5F, 1.1F, 1.1F, 30, 8, 8, -0.025F);
             if (containsAny(path, "fluid_tank", "tank", "pump", "pipe")) return profile(26, 1.7F, 1.0F, 2.2F, 34, 14, 8, -0.030F);
@@ -310,7 +312,8 @@ public final class ClientCinematics {
             if (containsAny(path, "crafting_table", "workbench")) return profile(28, 2.1F, 1.0F, 0.2F, 46, 12, 10, -0.050F);
             if (containsAny(path, "smithing_table", "anvil", "grindstone", "tinker", "workstation")) return profile(26, 1.7F, 1.4F, 0.9F, 60, 3, 22, -0.060F);
             if (containsAny(path, "cartography_table", "fletching_table", "loom")) return profile(30, 2.5F, 0.8F, 1.8F, 32, 20, 8, -0.035F);
-            if (containsAny(path, "stonecutter", "enchanting_table", "brewing_stand", "arcane", "alchemical", "infusion", "ritual")) return profile(32, 2.0F, 1.3F, 2.7F, 40, 14, 12, -0.045F);
+            if (containsAny(path, "stonecutter", "enchanting_table", "brewing_stand", "arcane", "alchemical", "infusion", "ritual",
+                    "inscription_table", "scroll_forge", "arcane_anvil", "alchemist_cauldron")) return profile(32, 2.0F, 1.3F, 2.7F, 40, 14, 12, -0.045F);
             if (containsAny(path, "furnace", "smoker", "campfire", "kiln", "smelter", "blast_furnace", "crucible")) return profile(24, 1.4F, 0.9F, 3.6F, 28, 8, 8, -0.030F);
 
             // Conservative generic fallback for common modded workstation names.
@@ -323,7 +326,9 @@ public final class ClientCinematics {
                     "pressurizer", "compressor", "centrifuge", "extruder", "generator",
                     "arcane_workbench", "spell_table", "enchanting", "alchemy", "distillery",
                     "mortar", "pestle", "mixing_cauldron", "cooking_station", "chef",
-                    "mechanical_crafter", "mechanical_press", "mechanical_mixer", "mechanical_saw")) {
+                    "mechanical_crafter", "mechanical_press", "mechanical_mixer", "mechanical_saw",
+                    "industrial_mixer", "distillation", "coke_oven", "steel_mill",
+                    "inscription_table", "scroll_forge", "cutting_board", "cooking_pot")) {
                 return profile(26, 2.0F, 1.0F, 0.0F, 42, 16, 12, -0.045F);
             }
             return null;
