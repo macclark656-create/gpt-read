@@ -16,6 +16,8 @@ class WorkstationBlockMatcherTest {
 
     @Test
     void acceptsVerifiedModdedWorkstations() {
+        assertTrue(WorkstationBlockMatcher.supports("farmers_spell:cinderous_stove"));
+        assertTrue(WorkstationBlockMatcher.supports("farmers_spell:alchemist_pot"));
         assertTrue(WorkstationBlockMatcher.supports("frostworks:compressor"));
         assertTrue(WorkstationBlockMatcher.supports("frostworks:cryo_infuser"));
         assertTrue(WorkstationBlockMatcher.supports("frostworks:expander"));
