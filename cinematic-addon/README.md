@@ -13,17 +13,17 @@ Standalone NeoForge addon targeting **Minecraft 1.21.1 / NeoForge 21.1.266**.
 ## Current prototype
 
 The client-side interaction system now includes:
-- Distinct short animation profiles for supported vanilla workstations and selected Create-style processing blocks.
+- Distinct short animation profiles for vanilla workstations, Create processing blocks, and heuristic name families covering common modded crafting/processing machines (presses, mixers, crushers, mills, sawmills, kilns, smelters, foundries, compressors, centrifuges, extruders, washers, cooking pots, and cutting boards).
 - First-person arm/hand pose transforms through NeoForge's arm-render event.
 - Third-person full-body model posing for the local player: torso lean and twist, head counter-tilt, coordinated arm reach/work motion, and subtle leg/knee weight shifts.
 - A subtle eased camera cue layered onto the player's current view.
-- The original block interaction is not cancelled or delayed, so the block's normal behavior and GUI remain available.
+- The original block interaction is not cancelled or delayed, so the block's normal behavior and GUI remain available. Animation cues stop while a GUI is open, and only the main-hand click starts a cue.
 - Storage-name deny-list checked before workstation matching.
 
 Important limitations:
-- This is an early animation prototype, not a finished cinematic recreation. It does not yet reposition or seat the player, animate a full-body approach/lean, or implement bespoke item/tool choreography.
+- This is an early animation prototype, not a finished cinematic recreation. It does not yet reposition or seat the player, perform a true walk-to-station sequence, or implement bespoke item/tool choreography. Current full-body posing is a render-only local-player animation and does not move the server-side player entity.
 - First-person hand transforms are visible when the game is rendering the player's hand; a block GUI may cover that view. Third-person arm poses can be seen when the player model is rendered.
-- Generic registry-name matching is only a first-pass heuristic. It is not verified compatibility for every mod in the 193-entry inventory.
+- Generic registry-name matching is only a first-pass heuristic. It is not verified compatibility for every mod in the 193-entry inventory; Create addon coverage is based on matching their exposed block registry names, not dedicated adapters.
 - In-game testing is still required. A successful Gradle build only confirms compilation.
 
 ## Build
