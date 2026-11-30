@@ -6,7 +6,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.Mth;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
@@ -63,7 +62,7 @@ public final class ClientCinematics {
             return;
         }
 
-        active.age++;
+        active = active.withAge(active.age + 1);
         if (active.age >= active.profile.durationTicks) active = null;
     }
 
@@ -75,7 +74,7 @@ public final class ClientCinematics {
         float progress = Mth.clamp(session.age / (float) session.profile.durationTicks, 0.0F, 1.0F);
         // Ease in and out so the camera never snaps.
         float envelope = Mth.sin(progress * Mth.PI);
-        float phase = progress * Mth.TWO_PI;
+        float phase = progress * (float) (Math.PI * 2.0);
         float yawOffset = Mth.sin(phase) * session.profile.yawAmplitude * envelope;
         float pitchOffset = Mth.sin(phase * 0.5F) * session.profile.pitchAmplitude * envelope;
 
