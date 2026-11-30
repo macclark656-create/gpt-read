@@ -209,7 +209,9 @@ public final class ClientCinematics {
         Minecraft minecraft = Minecraft.getInstance();
         Session session = event.getEntity() == minecraft.player ? active
                 : synchronizedSessions.get(event.getEntity().getId());
-        if (session == null) return;
+        if (session == null || minecraft.level == null || !minecraft.level.isLoaded(session.target)) return;
+        String blockPath = BuiltInRegistries.BLOCK.getKey(
+                minecraft.level.getBlockState(session.target).getBlock()).getPath();
 
         var model = event.getRenderer().getModel();
         float progress = progress(session, event.getPartialTick());
@@ -278,8 +280,6 @@ public final class ClientCinematics {
 
         // A small weight shift and bent-knee counter pose make the movement
         // read as a whole-body lean rather than detached moving arms.
-        String blockPath = BuiltInRegistries.BLOCK.getKey(
-                minecraft.level.getBlockState(session.target).getBlock()).getPath();
         boolean seatedWork = Profile.containsAny(blockPath, "loom", "cartography", "enchanting",
                 "brewing", "cooking_pot", "cooking_station", "arcane", "alchemical", "ritual");
         float seated = seatedWork ? envelope : 0.0F;
@@ -357,6 +357,41 @@ public final class ClientCinematics {
             if (containsAny(path, "stonecutter", "enchanting_table", "brewing_stand", "arcane", "alchemical", "infusion", "ritual",
                     "inscription_table", "scroll_forge", "arcane_anvil", "alchemist_cauldron")) return profile(32, 2.0F, 1.3F, 2.7F, 40, 14, 12, -0.045F);
             if (containsAny(path, "furnace", "smoker", "campfire", "kiln", "smelter", "blast_furnace", "crucible")) return profile(24, 1.4F, 0.9F, 3.6F, 28, 8, 8, -0.030F);
+
+            // Farmer's Delight and food-production workstations.
+            if (containsAny(path, "cooking_pot", "cutting_board", "skillet", "stove",
+                    "cooking_station", "chef_station", "food_prep", "food_processor"))
+                return profile(34, 2.4F, 1.2F, 1.25F, 38, 20, 10, -0.045F);
+
+            // Create: Big Cannons and heavy manufacturing stations.
+            if (containsAny(path, "cannon_builder", "cannon_mount", "boring_machine",
+                    "cannon_drill", "autocannon", "built_up", "casting_spot", "melting_pot"))
+                return profile(34, 2.8F, 1.7F, 2.15F, 60, 8, 22, -0.065F);
+
+            // The Factory Must Grow and other industrial production blocks.
+            if (containsAny(path, "lathe", "industrial_mixer", "industrial_fan",
+                    "electric_furnace", "industrial_furnace", "chemical_reactor",
+                    "extractor", "centrifuge", "industrial_crucible", "vat",
+                    "refinery", "distiller", "pressurizer", "rolling_mill"))
+                return profile(32, 2.5F, 1.5F, 3.05F, 50, 16, 18, -0.055F);
+
+            // Sifting, milling, and farm-processing stations.
+            if (containsAny(path, "sifter", "sieve", "thresher", "flour_mill",
+                    "grain_mill", "juicer", "squeezer", "presser", "fermenter",
+                    "composter", "seed_oil"))
+                return profile(30, 2.2F, 1.0F, 4.1F, 42, 18, 12, -0.040F);
+
+            // Spellcraft, inscription, and alchemical workbenches from the
+            // Iron's Spells ecosystem and its addons.
+            if (containsAny(path, "scribes_table", "alchemy_table", "alchemist_table",
+                    "imbuement", "arcane_workbench", "spell_table", "spell_binding",
+                    "inscription_table", "scroll_forge", "rune_altar", "ritual_altar"))
+                return profile(36, 2.4F, 1.5F, 5.0F, 40, 24, 16, -0.050F);
+
+            // Pastel-style ritual, crystal, and tinkering stations.
+            if (containsAny(path, "tinkering_table", "crystal_workbench", "crystal_altar",
+                    "pedestal", "ritual_table", "altar_of", "altar"))
+                return profile(34, 2.1F, 1.3F, 5.7F, 36, 18, 14, -0.045F);
 
             // Conservative generic fallback for common modded workstation names.
             if (containsAny(path, "crafting", "processing", "press", "mixer", "assembler",
