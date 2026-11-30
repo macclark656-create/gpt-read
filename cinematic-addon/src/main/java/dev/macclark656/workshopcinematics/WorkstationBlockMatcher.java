@@ -42,6 +42,10 @@ public final class WorkstationBlockMatcher {
             "create:mechanical_drill",
             "create:blaze_burner",
 
+            // Farmer's Spell 'n Spellbooks 1.0.7.1 (Minecraft 1.21.1).
+            "farmers_spell:cinderous_stove",
+            "farmers_spell:alchemist_pot",
+
             // Create: Frostworks 1.1.0 (Minecraft 1.21.1).
             "frostworks:compressor",
             "frostworks:cryo_infuser",
