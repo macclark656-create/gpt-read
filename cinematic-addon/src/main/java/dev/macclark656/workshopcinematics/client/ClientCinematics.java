@@ -158,6 +158,25 @@ public final class ClientCinematics {
                 + beat * session.profile.handPitch * 0.35F));
         event.getPoseStack().mulPose(Axis.YP.rotationDegrees(side * beat * session.profile.handYaw));
         event.getPoseStack().mulPose(Axis.ZP.rotationDegrees(side * session.profile.handRoll * envelope));
+
+        // The held stack follows the animated arm, so add a small tool-specific
+        // wrist action instead of replacing or hiding the actual item render.
+        if (event.getArm() == minecraft.player.getMainArm()) {
+            String held = BuiltInRegistries.ITEM.getKey(minecraft.player.getMainHandItem().getItem()).getPath();
+            if (Profile.containsAny(held, "wrench", "spanner", "screwdriver")) {
+                event.getPoseStack().mulPose(Axis.YP.rotationDegrees(12.0F * beat));
+                event.getPoseStack().mulPose(Axis.ZP.rotationDegrees(9.0F * envelope));
+            } else if (Profile.containsAny(held, "hammer", "mallet", "chisel")) {
+                event.getPoseStack().mulPose(Axis.XP.rotationDegrees(14.0F * beat));
+                event.getPoseStack().mulPose(Axis.ZP.rotationDegrees(7.0F * envelope));
+            } else if (Profile.containsAny(held, "bucket", "bottle", "flask", "tongs")) {
+                event.getPoseStack().mulPose(Axis.XP.rotationDegrees(-10.0F * envelope));
+                event.getPoseStack().mulPose(Axis.YP.rotationDegrees(8.0F * beat));
+            } else if (Profile.containsAny(held, "pickaxe", "axe", "shovel", "hoe", "saw", "drill", "brush", "wand", "staff")) {
+                event.getPoseStack().mulPose(Axis.XP.rotationDegrees(10.0F * beat));
+                event.getPoseStack().mulPose(Axis.ZP.rotationDegrees(6.0F * envelope));
+            }
+        }
     }
 
     /**
@@ -198,6 +217,21 @@ public final class ClientCinematics {
                 + 0.10F * workBeat * envelope;
         model.rightArm.yRot += -0.14F + reach * 0.18F;
         model.rightArm.zRot += -0.17F * envelope;
+        String held = BuiltInRegistries.ITEM.getKey(event.getEntity().getMainHandItem().getItem()).getPath();
+        if (Profile.containsAny(held, "wrench", "spanner", "screwdriver")) {
+            model.rightArm.xRot += 0.16F * workBeat * envelope;
+            model.rightArm.yRot += 0.12F * envelope;
+            model.rightArm.zRot += 0.10F * workBeat * envelope;
+        } else if (Profile.containsAny(held, "hammer", "mallet", "chisel")) {
+            model.rightArm.xRot += 0.22F * workBeat * envelope;
+            model.rightArm.zRot += 0.08F * envelope;
+        } else if (Profile.containsAny(held, "bucket", "bottle", "flask", "tongs")) {
+            model.rightArm.xRot += -0.12F * envelope;
+            model.leftArm.xRot += -0.10F * envelope;
+        } else if (Profile.containsAny(held, "pickaxe", "axe", "shovel", "hoe", "saw", "drill", "brush", "wand", "staff")) {
+            model.rightArm.xRot += 0.18F * workBeat * envelope;
+            model.rightArm.zRot += 0.06F * workBeat * envelope;
+        }
         model.leftArm.xRot += -0.50F * envelope - reach * 0.20F
                 - 0.07F * workBeat * envelope;
         model.leftArm.yRot += 0.11F - reach * 0.13F;
@@ -205,10 +239,22 @@ public final class ClientCinematics {
 
         // A small weight shift and bent-knee counter pose make the movement
         // read as a whole-body lean rather than detached moving arms.
+        String blockPath = BuiltInRegistries.BLOCK.getKey(
+                minecraft.level.getBlockState(session.target).getBlock()).getPath();
+        boolean seatedWork = Profile.containsAny(blockPath, "loom", "cartography", "enchanting",
+                "brewing", "cooking_pot", "cooking_station", "arcane", "alchemical", "ritual");
+        float seated = seatedWork ? envelope : 0.0F;
+        if (seatedWork) {
+            // A render-only seated/low-work pose. It never mounts the player or
+            // changes collision, movement input, or server-side position.
+            model.body.y += 1.2F * seated;
+            model.body.xRot += 0.08F * seated;
+        }
+
         model.rightLeg.xRot += 0.12F * envelope + 0.045F * workBeat * envelope
-                + 0.42F * walkBeat + 0.08F * release;
+                + 0.42F * walkBeat + 0.08F * release - 0.92F * seated;
         model.leftLeg.xRot += -0.07F * envelope - 0.035F * workBeat * envelope
-                - 0.42F * walkBeat - 0.05F * release;
+                - 0.42F * walkBeat - 0.05F * release - 0.92F * seated;
         model.rightLeg.yRot += 0.035F * reach;
         model.leftLeg.yRot += 0.025F * reach;
         model.rightLeg.zRot += -0.025F * envelope + 0.035F * walkBeat;
