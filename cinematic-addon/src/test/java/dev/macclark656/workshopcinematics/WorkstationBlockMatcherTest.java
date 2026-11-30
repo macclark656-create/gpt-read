@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+/** Registry-ID regression tests for the supported vanilla and modded workstation set. */
 class WorkstationBlockMatcherTest {
     @Test
     void acceptsVerifiedVanillaWorkstations() {
