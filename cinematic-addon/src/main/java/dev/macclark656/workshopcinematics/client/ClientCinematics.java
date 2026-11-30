@@ -124,12 +124,37 @@ public final class ClientCinematics {
         float phase = progress * (float) (Math.PI * 2.0) + session.profile.phaseOffset;
         float reach = Mth.sin(phase) * envelope;
 
-        model.rightArm.xRot += -0.75F * envelope + reach * 0.28F;
-        model.rightArm.yRot += -0.12F + reach * 0.16F;
-        model.rightArm.zRot += -0.16F * envelope;
-        model.leftArm.xRot += -0.42F * envelope - reach * 0.18F;
-        model.leftArm.yRot += 0.10F - reach * 0.12F;
-        model.leftArm.zRot += 0.12F * envelope;
+        // Arms reach toward the station, then perform a small repeated
+        // working motion. All values are applied to the freshly posed model
+        // for this frame, so they never accumulate between renders.
+        float workBeat = Mth.sin(phase * 2.0F);
+        float lean = envelope * (0.10F + 0.045F * workBeat);
+
+        model.body.xRot += lean;
+        model.body.yRot += 0.035F * reach;
+        model.body.zRot += 0.025F * Mth.sin(phase) * envelope;
+
+        model.head.xRot += -lean * 0.45F + 0.035F * workBeat * envelope;
+        model.head.yRot += -0.045F * reach;
+        model.head.zRot += -0.025F * Mth.sin(phase) * envelope;
+
+        model.rightArm.xRot += -0.82F * envelope + reach * 0.30F
+                + 0.10F * workBeat * envelope;
+        model.rightArm.yRot += -0.14F + reach * 0.18F;
+        model.rightArm.zRot += -0.17F * envelope;
+        model.leftArm.xRot += -0.50F * envelope - reach * 0.20F
+                - 0.07F * workBeat * envelope;
+        model.leftArm.yRot += 0.11F - reach * 0.13F;
+        model.leftArm.zRot += 0.13F * envelope;
+
+        // A small weight shift and bent-knee counter pose make the movement
+        // read as a whole-body lean rather than detached moving arms.
+        model.rightLeg.xRot += 0.12F * envelope + 0.045F * workBeat * envelope;
+        model.leftLeg.xRot += -0.07F * envelope - 0.035F * workBeat * envelope;
+        model.rightLeg.yRot += 0.035F * reach;
+        model.leftLeg.yRot += 0.025F * reach;
+        model.rightLeg.zRot += -0.025F * envelope;
+        model.leftLeg.zRot += 0.025F * envelope;
     }
 
     private static float progress(Session session, float partialTick) {
