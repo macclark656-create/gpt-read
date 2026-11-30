@@ -1,6 +1,17 @@
 {
   "replace": false,
   "values": [
-    "farmers_spell:alchemist_pot"
+    {
+      "id": "farmers_spell:alchemist_pot",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:inscription_table",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:scroll_forge",
+      "required": false
+    }
   ]
 }
