@@ -178,27 +178,31 @@ public final class ClientCinematics {
             // Storage is an explicit deny-list and always wins over broad
             // workstation-name matching.
             if (containsAny(path, "chest", "barrel", "drawer", "backpack", "shulker",
-                    "crate", "storage", "sack", "bag", "trapped_chest")) {
+                    "crate", "storage", "sack", "bag", "trapped_chest", "ender_chest", "sophisticated", "locker", "cabinet", "safe", "mailbox", "shipping_container")) {
                 return null;
             }
 
             // Different hand/camera signatures make each supported station
             // feel distinct without replacing its vanilla interaction.
-            if (path.contains("mechanical_crafter")) return profile(34, 3.2F, 1.4F, 0.0F, 42, 18, 14, -0.045F);
-            if (path.contains("mechanical_press")) return profile(30, 2.6F, 1.6F, 0.7F, 58, 8, 20, -0.060F);
-            if (path.contains("mechanical_mixer") || path.equals("mixer")) return profile(32, 3.0F, 1.1F, 1.4F, 35, 24, 8, -0.035F);
-            if (path.contains("deployer")) return profile(24, 1.8F, 1.8F, 2.1F, 64, 12, 24, -0.075F);
-            if (path.contains("millstone")) return profile(30, 2.4F, 1.0F, 2.8F, 38, 30, 12, -0.040F);
-            if (path.contains("saw")) return profile(28, 2.0F, 1.5F, 3.5F, 52, 4, 28, -0.055F);
-            if (path.contains("crushing_wheel")) return profile(26, 3.4F, 1.2F, 4.2F, 44, 28, 18, -0.050F);
-            if (path.contains("basin") || path.contains("spout")) return profile(30, 2.2F, 1.7F, 4.9F, 48, 16, 10, -0.065F);
-            if (path.contains("mechanical_drill")) return profile(24, 1.6F, 1.4F, 5.6F, 62, 5, 26, -0.070F);
+            // Create and its installed addon ecosystem. Match workstation-like block paths,
+            // never a namespace alone, so decorative blocks remain untouched.
+            if (containsAny(path, "mechanical_crafter", "sequenced_assembly")) return profile(36, 3.2F, 1.4F, 0.0F, 42, 18, 14, -0.045F);
+            if (containsAny(path, "mechanical_press", "pressing", "stamping")) return profile(30, 2.6F, 1.6F, 0.7F, 58, 8, 20, -0.060F);
+            if (containsAny(path, "mechanical_mixer", "mixer", "mixing")) return profile(34, 3.0F, 1.1F, 1.4F, 35, 24, 8, -0.035F);
+            if (containsAny(path, "deployer", "applicator", "assembler")) return profile(28, 1.8F, 1.8F, 2.1F, 64, 12, 24, -0.075F);
+            if (containsAny(path, "millstone", "mill", "grinder")) return profile(32, 2.4F, 1.0F, 2.8F, 38, 30, 12, -0.040F);
+            if (containsAny(path, "saw", "sawmill", "cutting")) return profile(30, 2.0F, 1.5F, 3.5F, 52, 4, 28, -0.055F);
+            if (containsAny(path, "crushing_wheel", "crusher", "crushing")) return profile(28, 3.4F, 1.2F, 4.2F, 44, 28, 18, -0.050F);
+            if (containsAny(path, "basin", "spout", "casting", "foundry")) return profile(32, 2.2F, 1.7F, 4.9F, 48, 16, 10, -0.065F);
+            if (containsAny(path, "mechanical_drill", "drill", "borer")) return profile(26, 1.6F, 1.4F, 5.6F, 62, 5, 26, -0.070F);
+            if (containsAny(path, "blaze_burner", "heater", "boiler", "steam_engine")) return profile(28, 1.5F, 1.1F, 1.1F, 30, 8, 8, -0.025F);
+            if (containsAny(path, "fluid_tank", "tank", "pump", "pipe")) return profile(26, 1.7F, 1.0F, 2.2F, 34, 14, 8, -0.030F);
 
             if (containsAny(path, "crafting_table", "workbench")) return profile(28, 2.1F, 1.0F, 0.2F, 46, 12, 10, -0.050F);
-            if (containsAny(path, "smithing_table", "anvil", "grindstone")) return profile(26, 1.7F, 1.4F, 0.9F, 60, 3, 22, -0.060F);
+            if (containsAny(path, "smithing_table", "anvil", "grindstone", "tinker", "workstation")) return profile(26, 1.7F, 1.4F, 0.9F, 60, 3, 22, -0.060F);
             if (containsAny(path, "cartography_table", "fletching_table", "loom")) return profile(30, 2.5F, 0.8F, 1.8F, 32, 20, 8, -0.035F);
-            if (containsAny(path, "stonecutter", "enchanting_table", "brewing_stand")) return profile(32, 2.0F, 1.3F, 2.7F, 40, 14, 12, -0.045F);
-            if (containsAny(path, "furnace", "smoker", "campfire")) return profile(24, 1.4F, 0.9F, 3.6F, 28, 8, 8, -0.030F);
+            if (containsAny(path, "stonecutter", "enchanting_table", "brewing_stand", "arcane", "alchemical", "infusion", "ritual")) return profile(32, 2.0F, 1.3F, 2.7F, 40, 14, 12, -0.045F);
+            if (containsAny(path, "furnace", "smoker", "campfire", "kiln", "smelter", "blast_furnace", "crucible")) return profile(24, 1.4F, 0.9F, 3.6F, 28, 8, 8, -0.030F);
 
             // Conservative generic fallback for common modded workstation names.
             if (containsAny(path, "crafting", "processing", "press", "mixer", "assembler",
@@ -206,6 +210,10 @@ public final class ClientCinematics {
                     "smelter", "foundry", "furnace", "compressor", "centrifuge", "extruder",
                     "rolling", "casting", "washer", "industrial", "machine", "machinery",
                     "cutting_board", "cooking_pot", "stove", "frying", "infuser", "squeezer",
+                    "mechanical_harvester", "mechanical_plough", "thresher", "washer", "dryer",
+                    "pressurizer", "compressor", "centrifuge", "extruder", "generator",
+                    "arcane_workbench", "spell_table", "enchanting", "alchemy", "distillery",
+                    "mortar", "pestle", "mixing_cauldron", "cooking_station", "chef",
                     "mechanical_crafter", "mechanical_press", "mechanical_mixer", "mechanical_saw")) {
                 return profile(26, 2.0F, 1.0F, 0.0F, 42, 16, 12, -0.045F);
             }
