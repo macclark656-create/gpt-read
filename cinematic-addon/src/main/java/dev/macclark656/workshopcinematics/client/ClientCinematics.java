@@ -159,6 +159,27 @@ public final class ClientCinematics {
         event.getPoseStack().mulPose(Axis.YP.rotationDegrees(side * beat * session.profile.handYaw));
         event.getPoseStack().mulPose(Axis.ZP.rotationDegrees(side * session.profile.handRoll * envelope));
 
+        // Add workstation-specific hand choreography on top of the shared
+        // cinematic reach: a short lever pull, a careful depot placement, or
+        // a small spell-table tracing gesture. The actual block interaction
+        // and held-item rendering remain untouched.
+        String workstationPath = BuiltInRegistries.BLOCK.getKey(
+                minecraft.level.getBlockState(session.target).getBlock()).getPath();
+        float workBeat = Mth.sin(phase * 2.0F) * envelope;
+        if (Profile.containsAny(workstationPath, "cog_lever", "hand_crank", "lever")) {
+            event.getPoseStack().translate(0.0F, -0.018F * envelope, -0.012F * envelope);
+            event.getPoseStack().mulPose(Axis.XP.rotationDegrees(12.0F * workBeat));
+            event.getPoseStack().mulPose(Axis.ZP.rotationDegrees(side * 8.0F * envelope));
+        } else if (Profile.containsAny(workstationPath, "depot", "item_vault_interface")) {
+            event.getPoseStack().translate(0.0F, -0.025F * envelope, -0.035F * envelope);
+            event.getPoseStack().mulPose(Axis.XP.rotationDegrees(-9.0F * envelope + 5.0F * workBeat));
+        } else if (Profile.containsAny(workstationPath, "spell_table", "spellcraft",
+                "spell_binding", "inscription_table", "scroll_forge")) {
+            event.getPoseStack().mulPose(Axis.YP.rotationDegrees(side * 10.0F * workBeat));
+            event.getPoseStack().mulPose(Axis.XP.rotationDegrees(-7.0F * envelope));
+            event.getPoseStack().mulPose(Axis.ZP.rotationDegrees(side * 5.0F * workBeat));
+        }
+
         // The held stack follows the animated arm, so add a small tool-specific
         // wrist action instead of replacing or hiding the actual item render.
         if (event.getArm() == minecraft.player.getMainArm()) {
@@ -232,6 +253,24 @@ public final class ClientCinematics {
             model.rightArm.xRot += 0.18F * workBeat * envelope;
             model.rightArm.zRot += 0.06F * workBeat * envelope;
         }
+        // Distinct third-person hand actions mirror the first-person cues,
+        // so nearby players can read what the workstation user is doing.
+        if (Profile.containsAny(blockPath, "cog_lever", "hand_crank", "lever")) {
+            model.rightArm.xRot += 0.18F * workBeat * envelope;
+            model.rightArm.yRot += 0.10F * envelope;
+            model.rightArm.zRot += -0.08F * workBeat * envelope;
+        } else if (Profile.containsAny(blockPath, "depot", "item_vault_interface")) {
+            model.rightArm.xRot += -0.16F * envelope + 0.08F * workBeat * envelope;
+            model.rightArm.yRot += -0.06F * envelope;
+        } else if (Profile.containsAny(blockPath, "spell_table", "spellcraft",
+                "spell_binding", "inscription_table", "scroll_forge")) {
+            model.rightArm.xRot += -0.10F * envelope + 0.10F * workBeat * envelope;
+            model.rightArm.yRot += 0.16F * workBeat * envelope;
+            model.rightArm.zRot += 0.08F * workBeat * envelope;
+            model.leftArm.xRot += -0.08F * envelope;
+            model.leftArm.yRot += -0.08F * workBeat * envelope;
+        }
+
         model.leftArm.xRot += -0.50F * envelope - reach * 0.20F
                 - 0.07F * workBeat * envelope;
         model.leftArm.yRot += 0.11F - reach * 0.13F;
