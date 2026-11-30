@@ -2,6 +2,7 @@ package dev.macclark656.workshopcinematics.client;
 
 import java.util.Locale;
 
+import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -12,15 +13,15 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderArmEvent;
+import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
- * Lightweight client-side camera beats for non-storage workstations.
- *
- * Existing screens are never cancelled or replaced. The camera effect is
- * deliberately short and stops if a screen opens, the player moves away,
- * changes dimension, or loses the target block.
+ * Client-side workstation animation cues. These animate the first-person arm
+ * and the local player's third-person model while preserving vanilla block use
+ * and any screen opened by the target block.
  */
 @EventBusSubscriber(modid = "workshop_cinematics", value = Dist.CLIENT)
 public final class ClientCinematics {
@@ -40,8 +41,7 @@ public final class ClientCinematics {
         Profile profile = Profile.forBlockKey(key);
         if (profile == null) return;
 
-        // Keep the interaction itself entirely vanilla; this only schedules a
-        // short camera cue. Do not alter the event result or open/close screens.
+        // Do not cancel, delay, or replace the block's normal interaction.
         active = new Session(pos.immutable(), player.getYRot(), player.getXRot(), profile, 0);
     }
 
@@ -50,7 +50,7 @@ public final class ClientCinematics {
         if (active == null) return;
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
-        if (player == null || minecraft.level == null || minecraft.screen != null) {
+        if (player == null || minecraft.level == null) {
             active = null;
             return;
         }
@@ -71,15 +71,69 @@ public final class ClientCinematics {
         Session session = active;
         if (session == null) return;
 
-        float progress = Mth.clamp(session.age / (float) session.profile.durationTicks, 0.0F, 1.0F);
-        // Ease in and out so the camera never snaps.
+        float progress = progress(session, 0.0F);
         float envelope = Mth.sin(progress * Mth.PI);
         float phase = progress * (float) (Math.PI * 2.0) + session.profile.phaseOffset;
         float yawOffset = Mth.sin(phase) * session.profile.yawAmplitude * envelope;
         float pitchOffset = Mth.sin(phase * 0.5F) * session.profile.pitchAmplitude * envelope;
 
-        event.setYaw(session.baseYaw + yawOffset);
-        event.setPitch(Mth.clamp(session.basePitch + pitchOffset, -85.0F, 85.0F));
+        // Apply a small offset to the player's live view instead of snapping
+        // back to the direction they were facing when they clicked.
+        event.setYaw(event.getYaw() + yawOffset);
+        event.setPitch(Mth.clamp(event.getPitch() + pitchOffset, -85.0F, 85.0F));
+    }
+
+    /**
+     * First-person arm pose. This is a real render transform, not just a
+     * camera shake, and is visible for blocks that do not immediately cover
+     * the world with a screen.
+     */
+    @SubscribeEvent
+    public static void onRenderFirstPersonArm(RenderArmEvent event) {
+        Session session = active;
+        Minecraft minecraft = Minecraft.getInstance();
+        if (session == null || event.getPlayer() != minecraft.player) return;
+
+        float progress = progress(session, 0.0F);
+        float envelope = Mth.sin(progress * Mth.PI);
+        float phase = progress * (float) (Math.PI * 2.0) + session.profile.phaseOffset;
+        float beat = Mth.sin(phase) * envelope;
+        float side = event.getArm() == net.minecraft.world.entity.HumanoidArm.RIGHT ? 1.0F : -1.0F;
+
+        event.getPoseStack().translate(side * 0.018F, -0.012F + Math.abs(beat) * 0.018F,
+                -0.025F + session.profile.reach * envelope);
+        event.getPoseStack().mulPose(Axis.XP.rotationDegrees(-session.profile.handPitch * envelope
+                + beat * session.profile.handPitch * 0.35F));
+        event.getPoseStack().mulPose(Axis.YP.rotationDegrees(side * beat * session.profile.handYaw));
+        event.getPoseStack().mulPose(Axis.ZP.rotationDegrees(side * session.profile.handRoll * envelope));
+    }
+
+    /**
+     * Third-person body animation for the local player. The model is rebuilt
+     * by vanilla every frame, so these per-frame offsets do not accumulate.
+     */
+    @SubscribeEvent
+    public static void onRenderPlayer(RenderPlayerEvent.Pre event) {
+        Session session = active;
+        Minecraft minecraft = Minecraft.getInstance();
+        if (session == null || event.getEntity() != minecraft.player) return;
+
+        var model = event.getRenderer().getModel();
+        float progress = progress(session, event.getPartialTick());
+        float envelope = Mth.sin(progress * Mth.PI);
+        float phase = progress * (float) (Math.PI * 2.0) + session.profile.phaseOffset;
+        float reach = Mth.sin(phase) * envelope;
+
+        model.rightArm.xRot += -0.75F * envelope + reach * 0.28F;
+        model.rightArm.yRot += -0.12F + reach * 0.16F;
+        model.rightArm.zRot += -0.16F * envelope;
+        model.leftArm.xRot += -0.42F * envelope - reach * 0.18F;
+        model.leftArm.yRot += 0.10F - reach * 0.12F;
+        model.leftArm.zRot += 0.12F * envelope;
+    }
+
+    private static float progress(Session session, float partialTick) {
+        return Mth.clamp((session.age + partialTick) / (float) session.profile.durationTicks, 0.0F, 1.0F);
     }
 
     private record Session(BlockPos target, float baseYaw, float basePitch, Profile profile, int age) {
@@ -88,7 +142,8 @@ public final class ClientCinematics {
         }
     }
 
-    private record Profile(int durationTicks, float yawAmplitude, float pitchAmplitude, float phaseOffset) {
+    private record Profile(int durationTicks, float yawAmplitude, float pitchAmplitude, float phaseOffset,
+            float handPitch, float handYaw, float handRoll, float reach) {
         private static Profile forBlockKey(String key) {
             String normalized = key.toLowerCase(Locale.ROOT);
             String path = normalized.substring(normalized.indexOf(':') + 1);
@@ -100,30 +155,35 @@ public final class ClientCinematics {
                 return null;
             }
 
-            // Per-station camera signatures. These are intentionally subtle:
-            // they add a short establishing motion without changing gameplay.
-            if (path.contains("mechanical_crafter")) return new Profile(34, 3.2F, 1.4F, 0.0F);
-            if (path.contains("mechanical_press")) return new Profile(30, 2.6F, 1.6F, 0.7F);
-            if (path.contains("mechanical_mixer") || path.equals("mixer")) return new Profile(32, 3.0F, 1.1F, 1.4F);
-            if (path.contains("deployer")) return new Profile(24, 1.8F, 1.8F, 2.1F);
-            if (path.contains("millstone")) return new Profile(30, 2.4F, 1.0F, 2.8F);
-            if (path.contains("saw")) return new Profile(28, 2.0F, 1.5F, 3.5F);
-            if (path.contains("crushing_wheel")) return new Profile(26, 3.4F, 1.2F, 4.2F);
-            if (path.contains("basin") || path.contains("spout")) return new Profile(30, 2.2F, 1.7F, 4.9F);
-            if (path.contains("mechanical_drill")) return new Profile(24, 1.6F, 1.4F, 5.6F);
+            // Different hand/camera signatures make each supported station
+            // feel distinct without replacing its vanilla interaction.
+            if (path.contains("mechanical_crafter")) return profile(34, 3.2F, 1.4F, 0.0F, 42, 18, 14, -0.045F);
+            if (path.contains("mechanical_press")) return profile(30, 2.6F, 1.6F, 0.7F, 58, 8, 20, -0.060F);
+            if (path.contains("mechanical_mixer") || path.equals("mixer")) return profile(32, 3.0F, 1.1F, 1.4F, 35, 24, 8, -0.035F);
+            if (path.contains("deployer")) return profile(24, 1.8F, 1.8F, 2.1F, 64, 12, 24, -0.075F);
+            if (path.contains("millstone")) return profile(30, 2.4F, 1.0F, 2.8F, 38, 30, 12, -0.040F);
+            if (path.contains("saw")) return profile(28, 2.0F, 1.5F, 3.5F, 52, 4, 28, -0.055F);
+            if (path.contains("crushing_wheel")) return profile(26, 3.4F, 1.2F, 4.2F, 44, 28, 18, -0.050F);
+            if (path.contains("basin") || path.contains("spout")) return profile(30, 2.2F, 1.7F, 4.9F, 48, 16, 10, -0.065F);
+            if (path.contains("mechanical_drill")) return profile(24, 1.6F, 1.4F, 5.6F, 62, 5, 26, -0.070F);
 
-            if (containsAny(path, "crafting_table", "workbench")) return new Profile(28, 2.1F, 1.0F, 0.2F);
-            if (containsAny(path, "smithing_table", "anvil", "grindstone")) return new Profile(26, 1.7F, 1.4F, 0.9F);
-            if (containsAny(path, "cartography_table", "fletching_table", "loom")) return new Profile(30, 2.5F, 0.8F, 1.8F);
-            if (containsAny(path, "stonecutter", "enchanting_table", "brewing_stand")) return new Profile(32, 2.0F, 1.3F, 2.7F);
-            if (containsAny(path, "furnace", "smoker", "campfire")) return new Profile(24, 1.4F, 0.9F, 3.6F);
+            if (containsAny(path, "crafting_table", "workbench")) return profile(28, 2.1F, 1.0F, 0.2F, 46, 12, 10, -0.050F);
+            if (containsAny(path, "smithing_table", "anvil", "grindstone")) return profile(26, 1.7F, 1.4F, 0.9F, 60, 3, 22, -0.060F);
+            if (containsAny(path, "cartography_table", "fletching_table", "loom")) return profile(30, 2.5F, 0.8F, 1.8F, 32, 20, 8, -0.035F);
+            if (containsAny(path, "stonecutter", "enchanting_table", "brewing_stand")) return profile(32, 2.0F, 1.3F, 2.7F, 40, 14, 12, -0.045F);
+            if (containsAny(path, "furnace", "smoker", "campfire")) return profile(24, 1.4F, 0.9F, 3.6F, 28, 8, 8, -0.030F);
 
-            // Generic modded crafting/processing names are a conservative fallback.
+            // Conservative generic fallback for common modded workstation names.
             if (containsAny(path, "crafting", "processing", "press", "mixer", "assembler",
                     "fabricator", "refinery", "crusher", "grinder", "sawmill")) {
-                return new Profile(26, 2.0F, 1.0F, 0.0F);
+                return profile(26, 2.0F, 1.0F, 0.0F, 42, 16, 12, -0.045F);
             }
             return null;
+        }
+
+        private static Profile profile(int duration, float yaw, float pitch, float phase,
+                float handPitch, float handYaw, float handRoll, float reach) {
+            return new Profile(duration, yaw, pitch, phase, handPitch, handYaw, handRoll, reach);
         }
 
         private static boolean containsAny(String value, String... terms) {
