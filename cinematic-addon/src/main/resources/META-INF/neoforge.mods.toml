@@ -1,0 +1,23 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="workshop_cinematics"
+version="${file.jarVersion}"
+displayName="Workshop Cinematics"
+description='''A standalone framework for cinematic workstation interactions. Storage blocks are intentionally excluded.'''
+
+[[dependencies.workshop_cinematics]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.266,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.workshop_cinematics]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+ordering="NONE"
+side="BOTH"
