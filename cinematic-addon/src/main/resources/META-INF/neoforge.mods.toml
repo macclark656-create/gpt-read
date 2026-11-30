@@ -6,7 +6,7 @@ license="All Rights Reserved"
 modId="workshop_cinematics"
 version="${file.jarVersion}"
 displayName="Workshop Cinematics"
-description='''A standalone framework for cinematic workstation interactions. Storage blocks are intentionally excluded.'''
+description='''Verified data-driven workstation compatibility for Cinematic Interactions: Modded Stations.'''
 
 [[dependencies.workshop_cinematics]]
 modId="neoforge"
@@ -20,4 +20,18 @@ modId="minecraft"
 type="required"
 versionRange="[1.21.1,1.21.2)"
 ordering="NONE"
+side="BOTH"
+
+[[dependencies.workshop_cinematics]]
+modId="cinematic"
+type="required"
+versionRange="[0.18.2]"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.workshop_cinematics]]
+modId="cinematic_stations"
+type="required"
+versionRange="[0.3.0]"
+ordering="AFTER"
 side="BOTH"
