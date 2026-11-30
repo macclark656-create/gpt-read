@@ -16,6 +16,9 @@ class WorkstationBlockMatcherTest {
 
     @Test
     void acceptsVerifiedModdedWorkstations() {
+        assertTrue(WorkstationBlockMatcher.supports("dndesires:hydraulic_press"));
+        assertTrue(WorkstationBlockMatcher.supports("dndesires:gold_mixer"));
+        assertTrue(WorkstationBlockMatcher.supports("dndesires:roll_table"));
         assertTrue(WorkstationBlockMatcher.supports("farmers_spell:cinderous_stove"));
         assertTrue(WorkstationBlockMatcher.supports("farmers_spell:alchemist_pot"));
         assertTrue(WorkstationBlockMatcher.supports("frostworks:compressor"));
