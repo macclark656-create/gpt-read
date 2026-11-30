@@ -2,6 +2,25 @@
 
 Standalone NeoForge addon targeting **Minecraft 1.21.1 / NeoForge 21.1.266**.
 
+## Implemented interaction systems
+
+The current branch now includes:
+- Per-family workstation motion profiles for common vanilla, Create-style, processing, cooking, and arcane workstation registry names.
+- First-person arm/item transforms, including small gestures keyed to held utility items.
+- Third-person torso, head, arm, and leg poses, with low seated-work poses for selected table-style stations.
+- Eased camera focus toward the clicked workstation.
+- Optional multiplayer cue synchronization: the server broadcasts a lightweight workstation cue to clients tracking the chunk; each client renders the matching remote player's pose locally.
+- Storage exclusions are checked before workstation-name matching.
+
+## Important limits
+
+- Player approach and seated poses are render-only. The addon does not automatically move, teleport, mount, or change the server-authoritative position of a player.
+- Multiplayer synchronization shares the animation cue, not custom skeletal data; each client calculates the pose locally. All participants need the addon installed.
+- Held-item gestures animate the arm carrying the item; they do not create custom per-item meshes or bespoke hand IK.
+- Registry-name profiles are compatibility heuristics, not hand-authored adapters for every mod. The 193-line mod inventory is not proof that every listed mod's machines are supported.
+- GUI behavior and block interactions are intentionally not replaced. Storage blocks remain excluded.
+- A successful CI build and in-game testing on NeoForge 21.1.266 / Minecraft 1.21.1 are still required before calling this stable.
+
 ## Required behavior
 
 - One standalone addon; optional compatibility adapters can be added as target mods are verified.
