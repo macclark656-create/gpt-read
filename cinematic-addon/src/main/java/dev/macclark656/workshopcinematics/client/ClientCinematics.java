@@ -299,6 +299,7 @@ public final class ClientCinematics {
             if (containsAny(path, "mechanical_press", "pressing", "stamping")) return profile(30, 2.6F, 1.6F, 0.7F, 58, 8, 20, -0.060F);
             if (containsAny(path, "mechanical_mixer", "mixer", "mixing")) return profile(34, 3.0F, 1.1F, 1.4F, 35, 24, 8, -0.035F);
             if (containsAny(path, "deployer", "applicator", "assembler")) return profile(28, 1.8F, 1.8F, 2.1F, 64, 12, 24, -0.075F);
+            if (containsAny(path, "depot", "item_vault_interface")) return profile(32, 2.1F, 1.2F, 2.45F, 46, 18, 12, -0.050F);
             if (containsAny(path, "millstone", "mill", "grinder")) return profile(32, 2.4F, 1.0F, 2.8F, 38, 30, 12, -0.040F);
             if (containsAny(path, "saw", "sawmill", "cutting")) return profile(30, 2.0F, 1.5F, 3.5F, 52, 4, 28, -0.055F);
             if (containsAny(path, "crushing_wheel", "crusher", "crushing")) return profile(28, 3.4F, 1.2F, 4.2F, 44, 28, 18, -0.050F);
