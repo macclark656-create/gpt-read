@@ -172,7 +172,7 @@ public final class ClientCinematics {
             } else if (Profile.containsAny(held, "bucket", "bottle", "flask", "tongs")) {
                 event.getPoseStack().mulPose(Axis.XP.rotationDegrees(-10.0F * envelope));
                 event.getPoseStack().mulPose(Axis.YP.rotationDegrees(8.0F * beat));
-            } else if (Profile.containsAny(held, "pickaxe", "axe", "shovel", "hoe", "saw", "drill", "brush", "wand", "staff")) {
+            } else if (Profile.containsAny(held, "pickaxe", "shovel", "hoe", "saw", "drill", "brush", "wand", "staff")) {
                 event.getPoseStack().mulPose(Axis.XP.rotationDegrees(10.0F * beat));
                 event.getPoseStack().mulPose(Axis.ZP.rotationDegrees(6.0F * envelope));
             }
@@ -228,7 +228,7 @@ public final class ClientCinematics {
         } else if (Profile.containsAny(held, "bucket", "bottle", "flask", "tongs")) {
             model.rightArm.xRot += -0.12F * envelope;
             model.leftArm.xRot += -0.10F * envelope;
-        } else if (Profile.containsAny(held, "pickaxe", "axe", "shovel", "hoe", "saw", "drill", "brush", "wand", "staff")) {
+        } else if (Profile.containsAny(held, "pickaxe", "shovel", "hoe", "saw", "drill", "brush", "wand", "staff")) {
             model.rightArm.xRot += 0.18F * workBeat * envelope;
             model.rightArm.zRot += 0.06F * workBeat * envelope;
         }
