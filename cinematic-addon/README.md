@@ -1,35 +1,37 @@
 # Workshop Cinematics
 
-A small, data-driven compatibility add-on for **Cinematic Interactions 0.18.2** and **Cinematic Interactions: Modded Stations 0.3.0**, targeting **Minecraft 1.21.1 / NeoForge 21.1.266**.
+A data-driven compatibility add-on for **Cinematic Interactions 0.18.2** and **Cinematic Interactions: Modded Stations 0.3.0**, targeting **Minecraft 1.21.1 / NeoForge 21.1.266**.
 
-This is a clean rebuild. It does not create a second camera, hand-animation, inventory, or menu system. Cinematic Interactions and Modded Stations remain responsible for the actual first-person scene and menu behavior.
+This add-on reuses the existing Cinematic Interactions scene, camera, hand animation, inventory, and menu behavior. It does not create a competing animation system.
 
-## Compatibility method
+## How compatibility works
 
-Modded Stations documents the `cinematic_stations:menu_scene` block tag as the extension point for giving an additional modded block the standard in-world station scene.
-
-This add-on contributes a non-replacing tag at the Minecraft 1.21 resource location:
+Modded Stations documents the `cinematic_stations:menu_scene` block tag as its extension point for adding modded blocks to the standard in-world workstation scene. This project contributes optional entries to:
 
 `data/cinematic_stations/tags/block/menu_scene.json`
 
-## Included in this first rebuild
+Optional tag entries are ignored when their source mod is not installed.
 
-| Block ID | Source mod version | Verification |
+## Verified workstation entries
+
+| Block ID | Installed source mod | Why it qualifies |
 |---|---|---|
-| `farmers_spell:alchemist_pot` | Farmer's Spell 'n Spellbooks 1.0.7.1 for Minecraft 1.21.1 | Its block opens the mod's `AlchemistPotMenu`; the normal block menu remains responsible for items and recipes. |
+| `farmers_spell:alchemist_pot` | Farmer's Spell 'n Spellbooks 1.0.7.1 | Opens the mod's `AlchemistPotMenu`. |
+| `irons_spellbooks:inscription_table` | Iron's Spells 'n Spellbooks 3.16.4 | Opens the `InscriptionTableMenu`. |
+| `irons_spellbooks:scroll_forge` | Iron's Spells 'n Spellbooks 3.16.4 | Opens the `ScrollForgeMenu`. |
 
-Only this block is enabled for now. The old broad registry-name matcher and the custom camera/arm animation hooks have been removed.
+Farmer's Delight's Cooking Pot is already supported by Modded Stations 0.3.0, so this add-on does not duplicate it. The Cutting Board is not added to the generic menu-scene tag because it uses direct item-on-board interactions rather than a normal menu.
 
-## Deliberate boundaries
+## Pack coverage rules
 
-- Vanilla stations are left to Cinematic Interactions.
-- Stations already covered by Modded Stations are not duplicated.
-- Automated belt- or pipe-fed Create machines are not treated as hand-worked stations.
-- Blocks without a verified normal menu are not added to the generic menu scene.
-- Decorative and storage blocks are not included.
-- No workstation is added based only on a guess from its registry name.
+The repository contains many JARs, but not every mod adds a workstation. Each candidate must have a real player-facing station interaction that fits the scene type and a verified registry ID and interaction/menu implementation.
 
-Additional non-weapon crafting, food, and factory stations can be added after their exact installed version, registry ID, and menu behavior have been checked. Blocks associated with weapon-related content are outside this add-on's scope.
+- Vanilla stations remain handled by Cinematic Interactions.
+- Stations already supported by Modded Stations are not duplicated.
+- Create machines that are primarily fed by belts or pipes are excluded from hand-worked menu scenes.
+- Storage, decoration, libraries, and blocks without a suitable player-facing menu are excluded.
+- Weapon-related content is outside this add-on's scope.
+- Unknown ZIP contents and unverified blocks are not claimed as supported.
 
 ## Required game mods
 
@@ -39,9 +41,9 @@ Install matching versions on both client and server:
 - NeoForge 21.1.266
 - Cinematic Interactions 0.18.2
 - Cinematic Interactions: Modded Stations 0.3.0
-- Workshop Cinematics 0.1.0
+- Workshop Cinematics 0.2.0
 
-The add-on declares both Cinematic mods as required dependencies. It does not bundle either dependency.
+The add-on declares the two Cinematic mods as required dependencies. Source workstation mods are optional; their tag entries are marked optional and are skipped when absent.
 
 ## Build and tests
 
@@ -51,8 +53,8 @@ Requires JDK 21 and Gradle 8.10.2.
 gradle clean build --no-daemon
 ```
 
-The JAR is written to `build/libs/`. Unit tests verify that the packaged tag is valid JSON, merges rather than replaces upstream entries, and contains only the verified block ID.
+The JAR is written to `build/libs/`. Unit tests verify the tag resource, its non-replacing behavior, and its optional block entries.
 
 ## Verification status
 
-A successful Gradle build confirms compilation, resource packaging, and unit tests. It does not prove the in-game scene is visually correct. The first-person interaction still needs to be checked in a Minecraft 1.21.1 client with both required Cinematic mods installed. A dedicated-server join should also be checked before calling multiplayer behavior verified.
+Source inspection confirms the listed blocks open the stated menus. A successful Gradle build will confirm compilation, resource packaging, and tests; it does not prove that each scene looks correct in-game. Client testing with the exact mod versions and a dedicated-server join are still required before calling the add-on runtime-verified.
