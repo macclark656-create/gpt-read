@@ -1,5 +1,7 @@
 package dev.macclark656.workshopcinematics.client;
 
+import dev.macclark656.workshopcinematics.WorkstationBlockMatcher;
+
 import java.util.Locale;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -325,6 +327,7 @@ public final class ClientCinematics {
     private record Profile(int durationTicks, float yawAmplitude, float pitchAmplitude, float phaseOffset,
             float handPitch, float handYaw, float handRoll, float reach) {
         private static Profile forBlockKey(String key) {
+            if (!WorkstationBlockMatcher.supports(key)) return null;
             String normalized = key.toLowerCase(Locale.ROOT);
             String path = normalized.substring(normalized.indexOf(':') + 1);
 
@@ -350,7 +353,8 @@ public final class ClientCinematics {
             if (containsAny(path, "basin", "spout", "casting", "foundry", "coke_oven",
                     "distillation_tower", "industrial_crucible", "industrial_blasting",
                     "steel_mill", "blast_furnace")) return profile(32, 2.2F, 1.7F, 4.9F, 48, 16, 10, -0.065F);
-            if (containsAny(path, "mechanical_drill", "drill", "borer")) return profile(26, 1.6F, 1.4F, 5.6F, 62, 5, 26, -0.070F);
+            if (containsAny(path, "mechanical_drill")) return profile(26, 1.6F, 1.4F, 5.6F, 62, 5, 26, -0.070F);
+            if (normalized.startsWith("frostworks:")) return profile(34, 2.4F, 1.5F, 3.05F, 50, 16, 18, -0.055F);
             if (containsAny(path, "blaze_burner", "heater", "boiler", "steam_engine")) return profile(28, 1.5F, 1.1F, 1.1F, 30, 8, 8, -0.025F);
             if (containsAny(path, "fluid_tank", "tank", "pump", "pipe")) return profile(26, 1.7F, 1.0F, 2.2F, 34, 14, 8, -0.030F);
 
@@ -363,26 +367,9 @@ public final class ClientCinematics {
                     "inscription_table", "scroll_forge", "arcane_anvil", "alchemist_cauldron")) return profile(32, 2.0F, 1.3F, 2.7F, 40, 14, 12, -0.045F);
             if (containsAny(path, "furnace", "smoker", "campfire", "kiln", "smelter", "blast_furnace", "crucible")) return profile(24, 1.4F, 0.9F, 3.6F, 28, 8, 8, -0.030F);
 
-            // Farmer's Delight family: namespace-aware profiles ensure these
-            // stations are covered even when their registry paths are short.
-            if (normalized.startsWith("farmersdelight:") || normalized.startsWith("culturaldelights:")
-                    || normalized.startsWith("siftsdelight:")) {
-                if (containsAny(path, "cooking_pot", "cooking_station", "skillet", "stove"))
-                    return profile(38, 2.8F, 1.3F, 1.15F, 42, 22, 12, -0.050F);
-                if (containsAny(path, "cutting_board", "knife_block", "food_prep"))
-                    return profile(30, 2.1F, 1.6F, 2.35F, 56, 8, 24, -0.060F);
-                if (containsAny(path, "basket", "sack", "crate", "storage", "cabinet"))
-                    return null;
-            }
-
-            // Farmer's Delight and food-production workstations.
-            if (containsAny(path, "cooking_pot", "cutting_board", "skillet", "stove",
-                    "cooking_station", "chef_station", "food_prep", "food_processor"))
-                return profile(34, 2.4F, 1.2F, 1.25F, 38, 20, 10, -0.045F);
 
             // Create: Big Cannons and heavy manufacturing stations.
-            if (containsAny(path, "cannon_builder", "cannon_mount", "boring_machine",
-                    "cannon_drill", "autocannon", "built_up", "casting_spot", "melting_pot"))
+            if (containsAny(path))
                 return profile(34, 2.8F, 1.7F, 2.15F, 60, 8, 22, -0.065F);
 
             // The Factory Must Grow and other industrial production blocks.
@@ -428,7 +415,6 @@ public final class ClientCinematics {
                     "inscription_table", "scroll_forge", "sifter", "sieve",
                     "grain_mill", "flour_mill", "juicer", "fermenter",
                     "lathe", "rolling", "vat", "extractor", "melting_pot",
-                    "cannon_builder", "boring_machine", "gunsmithing",
                     "scribes_table", "imbuement", "rune_altar", "ritual_altar")) {
                 return profile(26, 2.0F, 1.0F, 0.0F, 42, 16, 12, -0.045F);
             }
